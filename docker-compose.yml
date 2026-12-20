@@ -1,0 +1,37 @@
+# VM1-də işləyir: frontend (nginx, port 80) + backend (Node.js, yalnız daxili şəbəkədə).
+# PostgreSQL VM2-dədir. Test üçün lokal baza: docker compose --profile local up -d --build
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped          # VM restart olanda konteyner özü qalxır
+    env_file: .env
+    expose:
+      - "3000"                        # internetə açılmır, yalnız frontend görür
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"                       # Cloudflare bu portla əlaqə qurur
+
+  db:                                 # YALNIZ lokal test üçün (profile: local)
+    image: postgres:16-alpine
+    profiles: ["local"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
