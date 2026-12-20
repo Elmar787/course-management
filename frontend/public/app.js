@@ -33,14 +33,36 @@ const errText = (e) => t('err.' + (e && e.code ? e.code : 'SERVER'));
 
 async function api(method, url, body, auth) {
   const h = {};
-  if (body) h['Content-Type'] = 'application/json';
-  if (auth) { h['X-Teacher-Id'] = auth.id; h['X-Teacher-Password'] = encodeURIComponent(auth.password); }
+
+  if (body) {
+    h['Content-Type'] = 'application/json';
+  }
+
+  if (auth) {
+    h['X-Teacher-Id'] = auth.id;
+    h['X-Teacher-Password'] = encodeURIComponent(auth.password);
+  }
+
+  const API_URL = 'https://course-management-backend-13k3.onrender.com';
+
   let res;
+
   try {
-    res = await fetch('/api' + url, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
-  } catch { throw new ApiError('SERVER'); }
+    res = await fetch(API_URL + '/api' + url, {
+      method: method,
+      headers: h,
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch {
+    throw new ApiError('SERVER');
+  }
+
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error || 'SERVER');
+
+  if (!res.ok) {
+    throw new ApiError(data.error || 'SERVER');
+  }
+
   return data;
 }
 
