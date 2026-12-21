@@ -2,6 +2,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
+const cors = require('cors');
 const { Pool } = require('pg');
 
 const pool = new Pool({
@@ -75,8 +76,22 @@ async function teacherOrFirst(req, res, next) {
 
 // ---------- tətbiq ----------
 const app = express();
+
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+
+app.use(cors({
+  origin: [
+    'https://course-management-frontend-xzz8.onrender.com'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: [
+    'Content-Type',
+    'X-Teacher-Id',
+    'X-Teacher-Password'
+  ]
+}));
+
 app.use(express.json({ limit: '100kb' }));
 
 // Şifrə sınaqlarını məhdudlaşdır (yalnız yazma əməliyyatları, yalnız uğursuz cavablar sayılır)
